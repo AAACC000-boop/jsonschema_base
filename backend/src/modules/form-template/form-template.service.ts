@@ -115,13 +115,17 @@ export class FormTemplateService {
 
   /**
    * 删除表单模板
-   * @description 删除指定的表单模板
+   * @description 删除指定的表单模板及其关联的所有记录
    * @param id - 模板ID
    * @param userId - 用户ID
    * @returns Promise<void>
    */
   async delete(id: string, userId: string): Promise<void> {
     const template = await this.findByIdAndUserId(id, userId);
+    await this.templateRepository.manager.query(
+      'DELETE FROM form_records WHERE template_id = ? AND user_id = ?',
+      [id, userId],
+    );
     await this.templateRepository.remove(template);
   }
 
@@ -129,10 +133,11 @@ export class FormTemplateService {
    * 获取表单模板详情
    * @description 根据ID获取表单模板详情
    * @param id - 模板ID
+   * @param userId - 用户ID
    * @returns Promise<FormTemplateDto> - 模板详情
    */
-  async findOne(id: string): Promise<FormTemplateDto> {
-    const template = await this.templateRepository.findOne({ where: { id } });
+  async findOne(id: string, userId: string): Promise<FormTemplateDto> {
+    const template = await this.templateRepository.findOne({ where: { id, userId } });
     if (!template) {
       throw new BusinessException(ErrorCode.TEMPLATE_NOT_FOUND);
     }
@@ -174,13 +179,19 @@ export class FormTemplateService {
    * 检查Schema兼容性
    * @description 检查新Schema与旧Schema的兼容性
    * @param id - 模板ID
+   * @param userId - 用户ID
    * @param newSchema - 新Schema
    * @returns Promise<SchemaCompatibilityDto> - 兼容性检查结果
    */
-  async checkCompatibility(id: string, newSchema: any): Promise<SchemaCompatibilityDto> {
-    const template = await this.templateRepository.findOne({ where: { id } });
+  async checkCompatibility(id: string, userId: string, newSchema: any): Promise<SchemaCompatibilityDto> {
+    const template = await this.templateRepository.findOne({ where: { id, userId } });
     if (!template) {
       throw new BusinessException(ErrorCode.TEMPLATE_NOT_FOUND);
+    }
+
+    const validationResult = this.schemaValidationService.validateSchemaStructure(newSchema);
+    if (!validationResult.valid) {
+      throw new BusinessException(ErrorCode.INVALID_SCHEMA, validationResult.errors.map((e) => e.message).join('; '));
     }
 
     const result = this.schemaValidationService.checkSchemaCompatibility(template.schema, newSchema);

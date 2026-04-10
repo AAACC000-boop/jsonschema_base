@@ -47,7 +47,7 @@
 </template>
 
 <script setup lang="ts">
-import { ref, computed, onMounted } from 'vue'
+import { ref, computed, onMounted, watch } from 'vue'
 import { useRouter, useRoute } from 'vue-router'
 import { api } from '@/services/api'
 import { FormSchema, FieldType } from '@/types'
@@ -156,6 +156,14 @@ const handleCancel = () => {
 onMounted(() => {
   loadTemplate()
 })
+
+watch(
+  () => schema.value,
+  () => {
+    checkCompatibility()
+  },
+  { deep: true, immediate: false }
+)
 </script>
 
 <style scoped>

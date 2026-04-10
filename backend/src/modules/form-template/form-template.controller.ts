@@ -21,6 +21,7 @@ import {
   CreateFormTemplateDto,
   UpdateFormTemplateDto,
   QueryFormTemplateDto,
+  CheckCompatibilityDto,
 } from './form-template.dto';
 import { ResponseUtil } from '../../common/utils/response.util';
 import { BusinessException } from '../../common/exceptions/business.exception';
@@ -85,11 +86,13 @@ export class FormTemplateController {
    * 获取表单模板详情
    * @description 根据ID获取表单模板详情
    * @param id - 模板ID
+   * @param authorization - 认证头
    * @returns Promise<any> - 模板详情
    */
   @Get(':id')
-  async findOne(@Param('id') id: string) {
-    const result = await this.templateService.findOne(id);
+  async findOne(@Param('id') id: string, @Headers('authorization') authorization: string) {
+    const userId = this.extractUserId(authorization);
+    const result = await this.templateService.findOne(id, userId);
     return ResponseUtil.success(result);
   }
 
@@ -111,12 +114,18 @@ export class FormTemplateController {
    * 检查Schema兼容性
    * @description 检查新Schema与旧Schema的兼容性
    * @param id - 模板ID
-   * @param body - 请求体（包含新Schema）
+   * @param checkDto - 兼容性检查参数
+   * @param authorization - 认证头
    * @returns Promise<any> - 兼容性检查结果
    */
   @Post(':id/check-compatibility')
-  async checkCompatibility(@Param('id') id: string, @Body() body: { schema: any }) {
-    const result = await this.templateService.checkCompatibility(id, body.schema);
+  async checkCompatibility(
+    @Param('id') id: string,
+    @Body() checkDto: CheckCompatibilityDto,
+    @Headers('authorization') authorization: string,
+  ) {
+    const userId = this.extractUserId(authorization);
+    const result = await this.templateService.checkCompatibility(id, userId, checkDto.schema);
     return ResponseUtil.success(result);
   }
 
