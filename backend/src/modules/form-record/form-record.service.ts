@@ -131,6 +131,19 @@ export class FormRecordService {
     return this.toDetailDto(record);
   }
 
+  async findOneByIdAndUserId(id: string, userId: string): Promise<FormRecordDetailDto> {
+    const record = await this.recordRepository.findOne({
+      where: { id, userId },
+      relations: ['template'],
+    });
+
+    if (!record) {
+      throw new BusinessException(ErrorCode.RECORD_NOT_FOUND);
+    }
+
+    return this.toDetailDto(record);
+  }
+
   /**
    * 获取表单记录列表
    * @description 分页查询表单记录列表

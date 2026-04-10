@@ -47,7 +47,7 @@
 </template>
 
 <script setup lang="ts">
-import { ref, computed, onMounted } from 'vue'
+import { ref, computed, onMounted, watch } from 'vue'
 import { useRouter, useRoute } from 'vue-router'
 import { api } from '@/services/api'
 import { FormSchema, FieldType } from '@/types'
@@ -68,6 +68,8 @@ const schema = ref<FormSchema>({
 const saving = ref(false)
 const compatibilityWarning = ref(false)
 const compatibilityMessages = ref<string[]>([])
+const originalSchema = ref<FormSchema | null>(null)
+const schemaLoaded = ref(false)
 
 const loadTemplate = async () => {
   if (!isEdit.value) return
@@ -77,7 +79,9 @@ const loadTemplate = async () => {
     if (response.code === 0) {
       name.value = response.data.name
       description.value = response.data.description
-      schema.value = response.data.schema
+      schema.value = JSON.parse(JSON.stringify(response.data.schema))
+      originalSchema.value = JSON.parse(JSON.stringify(response.data.schema))
+      schemaLoaded.value = true
     }
   } catch (e: any) {
     alert(e.message)
@@ -86,7 +90,14 @@ const loadTemplate = async () => {
 }
 
 const checkCompatibility = async () => {
-  if (!isEdit.value) return
+  if (!isEdit.value || !schemaLoaded.value || !originalSchema.value) return
+
+  const schemaChanged = JSON.stringify(schema.value) !== JSON.stringify(originalSchema.value)
+  if (!schemaChanged) {
+    compatibilityWarning.value = false
+    compatibilityMessages.value = []
+    return
+  }
 
   try {
     const response = await api.checkCompatibility(templateId.value, schema.value)
@@ -98,6 +109,10 @@ const checkCompatibility = async () => {
     console.error(e)
   }
 }
+
+watch(schema, () => {
+  checkCompatibility()
+}, { deep: true })
 
 const handleSave = async () => {
   if (!name.value.trim()) {

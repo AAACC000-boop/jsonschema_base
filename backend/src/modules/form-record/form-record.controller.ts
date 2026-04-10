@@ -88,8 +88,9 @@ export class FormRecordController {
    * @returns Promise<any> - 记录详情
    */
   @Get(':id')
-  async findOne(@Param('id') id: string) {
-    const result = await this.recordService.findOne(id);
+  async findOne(@Param('id') id: string, @Headers('authorization') authorization: string) {
+    const userId = this.extractUserId(authorization);
+    const result = await this.recordService.findOneByIdAndUserId(id, userId);
     return ResponseUtil.success(result);
   }
 
