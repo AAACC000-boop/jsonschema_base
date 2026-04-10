@@ -93,10 +93,11 @@ export class SchemaFieldDto implements SchemaField {
  */
 export class FormSchemaDto implements FormSchema {
   @IsNumber()
-  @Min(1)
+  @Min(1, { message: 'Schema版本必须是大于0的数字' })
   version: number;
 
   @IsArray()
+  @IsNotEmpty({ message: 'Schema字段不能为空' })
   @ValidateNested({ each: true })
   @Type(() => SchemaFieldDto)
   fields: SchemaFieldDto[];
@@ -114,6 +115,7 @@ export class CreateFormTemplateDto {
   name: string;
 
   @IsNotEmpty({ message: 'Schema不能为空' })
+  @IsObject({ message: 'Schema必须是对象' })
   @ValidateNested()
   @Type(() => FormSchemaDto)
   schema: FormSchemaDto;
@@ -136,6 +138,7 @@ export class UpdateFormTemplateDto {
   name?: string;
 
   @IsOptional()
+  @IsObject({ message: 'Schema必须是对象' })
   @ValidateNested()
   @Type(() => FormSchemaDto)
   schema?: FormSchemaDto;
@@ -144,6 +147,16 @@ export class UpdateFormTemplateDto {
   @IsString()
   @MaxLength(500, { message: '描述最多500个字符' })
   description?: string;
+}
+
+/**
+ * Schema兼容性检查请求DTO
+ * @description 定义Schema兼容性检查请求参数
+ */
+export class CheckCompatibilityDto {
+  @IsNotEmpty({ message: 'Schema不能为空' })
+  @IsObject({ message: 'Schema必须是对象' })
+  schema: any;
 }
 
 /**

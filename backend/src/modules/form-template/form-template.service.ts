@@ -10,6 +10,7 @@ import { InjectRepository } from '@nestjs/typeorm';
 import { Repository, Like } from 'typeorm';
 import { v4 as uuidv4 } from 'uuid';
 import { FormTemplateEntity } from './form-template.entity';
+import { FormRecordEntity } from '../form-record/form-record.entity';
 import {
   CreateFormTemplateDto,
   UpdateFormTemplateDto,
@@ -30,6 +31,8 @@ export class FormTemplateService {
   constructor(
     @InjectRepository(FormTemplateEntity)
     private readonly templateRepository: Repository<FormTemplateEntity>,
+    @InjectRepository(FormRecordEntity)
+    private readonly recordRepository: Repository<FormRecordEntity>,
     private readonly schemaValidationService: SchemaValidationService,
   ) {}
 
@@ -115,13 +118,16 @@ export class FormTemplateService {
 
   /**
    * 删除表单模板
-   * @description 删除指定的表单模板
+   * @description 删除指定的表单模板，同时删除关联的记录
    * @param id - 模板ID
    * @param userId - 用户ID
    * @returns Promise<void>
    */
   async delete(id: string, userId: string): Promise<void> {
     const template = await this.findByIdAndUserId(id, userId);
+
+    await this.recordRepository.delete({ templateId: id });
+
     await this.templateRepository.remove(template);
   }
 
@@ -129,10 +135,11 @@ export class FormTemplateService {
    * 获取表单模板详情
    * @description 根据ID获取表单模板详情
    * @param id - 模板ID
+   * @param userId - 用户ID
    * @returns Promise<FormTemplateDto> - 模板详情
    */
-  async findOne(id: string): Promise<FormTemplateDto> {
-    const template = await this.templateRepository.findOne({ where: { id } });
+  async findOne(id: string, userId: string): Promise<FormTemplateDto> {
+    const template = await this.templateRepository.findOne({ where: { id, userId } });
     if (!template) {
       throw new BusinessException(ErrorCode.TEMPLATE_NOT_FOUND);
     }

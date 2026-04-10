@@ -116,11 +116,12 @@ export class FormRecordService {
    * 获取表单记录详情
    * @description 根据ID获取表单记录详情
    * @param id - 记录ID
+   * @param userId - 用户ID
    * @returns Promise<FormRecordDetailDto> - 记录详情
    */
-  async findOne(id: string): Promise<FormRecordDetailDto> {
+  async findOne(id: string, userId: string): Promise<FormRecordDetailDto> {
     const record = await this.recordRepository.findOne({
-      where: { id },
+      where: { id, userId },
       relations: ['template'],
     });
 
@@ -205,6 +206,25 @@ export class FormRecordService {
    */
   private toDetailDto(entity: FormRecordEntity): FormRecordDetailDto {
     const template = entity.template;
+
+    if (!template) {
+      return {
+        id: entity.id,
+        templateId: entity.templateId,
+        userId: entity.userId,
+        data: entity.data,
+        schemaVersion: entity.schemaVersion,
+        schemaSnapshot: entity.schemaSnapshot,
+        createdAt: entity.createdAt,
+        updatedAt: entity.updatedAt,
+        templateName: '未知模板',
+        templateSchema: entity.schemaSnapshot,
+        currentSchemaVersion: entity.schemaVersion,
+        schemaChanged: false,
+        compatibilityMessages: ['模板已被删除，无法获取最新Schema信息'],
+      };
+    }
+
     const schemaChanged = template.schemaVersion !== entity.schemaVersion;
 
     let compatibilityMessages: string[] | undefined;
