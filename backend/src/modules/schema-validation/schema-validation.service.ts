@@ -177,10 +177,18 @@ export class SchemaValidationService {
   validateData(data: any, schema: FormSchema): ValidationResult {
     const errors: ValidationError[] = [];
 
-    if (!data || typeof data !== 'object') {
+    if (!data || typeof data !== 'object' || Array.isArray(data)) {
       errors.push({ field: 'data', message: '数据必须是一个对象' });
       return { valid: false, errors };
     }
+
+    const schemaFieldKeys = new Set(schema.fields.map((f) => f.key));
+
+    Object.keys(data).forEach((key) => {
+      if (!schemaFieldKeys.has(key)) {
+        errors.push({ field: key, message: `字段"${key}"不在Schema定义中`, value: data[key] });
+      }
+    });
 
     schema.fields.forEach((field) => {
       const value = data[field.key];

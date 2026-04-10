@@ -24,7 +24,7 @@ export class CreateFormRecordDto {
   templateId: string;
 
   @IsNotEmpty({ message: '表单数据不能为空' })
-  @IsObject()
+  @IsObject({ message: '表单数据必须是对象' })
   data: Record<string, any>;
 }
 
@@ -34,7 +34,7 @@ export class CreateFormRecordDto {
  */
 export class UpdateFormRecordDto {
   @IsNotEmpty({ message: '表单数据不能为空' })
-  @IsObject()
+  @IsObject({ message: '表单数据必须是对象' })
   data: Record<string, any>;
 }
 
