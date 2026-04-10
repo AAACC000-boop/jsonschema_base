@@ -88,8 +88,9 @@ export class FormTemplateController {
    * @returns Promise<any> - 模板详情
    */
   @Get(':id')
-  async findOne(@Param('id') id: string) {
-    const result = await this.templateService.findOne(id);
+  async findOne(@Param('id') id: string, @Headers('authorization') authorization: string) {
+    const userId = this.extractUserId(authorization);
+    const result = await this.templateService.findOneByIdAndUserId(id, userId);
     return ResponseUtil.success(result);
   }
 

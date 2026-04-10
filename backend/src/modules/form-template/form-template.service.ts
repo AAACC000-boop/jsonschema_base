@@ -10,6 +10,7 @@ import { InjectRepository } from '@nestjs/typeorm';
 import { Repository, Like } from 'typeorm';
 import { v4 as uuidv4 } from 'uuid';
 import { FormTemplateEntity } from './form-template.entity';
+import { FormRecordEntity } from '../form-record/form-record.entity';
 import {
   CreateFormTemplateDto,
   UpdateFormTemplateDto,
@@ -21,15 +22,13 @@ import { SchemaValidationService } from '../schema-validation/schema-validation.
 import { BusinessException } from '../../common/exceptions/business.exception';
 import { ErrorCode } from '../../common/constants/error-code.enum';
 
-/**
- * 表单模板服务
- * @description 处理表单模板相关的业务逻辑
- */
 @Injectable()
 export class FormTemplateService {
   constructor(
     @InjectRepository(FormTemplateEntity)
     private readonly templateRepository: Repository<FormTemplateEntity>,
+    @InjectRepository(FormRecordEntity)
+    private readonly recordRepository: Repository<FormRecordEntity>,
     private readonly schemaValidationService: SchemaValidationService,
   ) {}
 
@@ -122,6 +121,7 @@ export class FormTemplateService {
    */
   async delete(id: string, userId: string): Promise<void> {
     const template = await this.findByIdAndUserId(id, userId);
+    await this.recordRepository.delete({ templateId: id });
     await this.templateRepository.remove(template);
   }
 
@@ -133,6 +133,14 @@ export class FormTemplateService {
    */
   async findOne(id: string): Promise<FormTemplateDto> {
     const template = await this.templateRepository.findOne({ where: { id } });
+    if (!template) {
+      throw new BusinessException(ErrorCode.TEMPLATE_NOT_FOUND);
+    }
+    return this.toDto(template);
+  }
+
+  async findOneByIdAndUserId(id: string, userId: string): Promise<FormTemplateDto> {
+    const template = await this.templateRepository.findOne({ where: { id, userId } });
     if (!template) {
       throw new BusinessException(ErrorCode.TEMPLATE_NOT_FOUND);
     }

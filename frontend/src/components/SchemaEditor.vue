@@ -89,49 +89,56 @@
           </div>
 
           <div v-if="needsValidation(field.type)" class="validators-section">
-            <h4>验证规则</h4>
-            <div class="form-row">
-              <div v-if="field.type === 'number'" class="form-group">
-                <label class="form-label">最小值</label>
-                <input
-                  v-model.number="field.validators.min"
-                  type="number"
-                  class="form-input"
-                  placeholder="最小值"
-                />
-              </div>
-              <div v-if="field.type === 'number'" class="form-group">
-                <label class="form-label">最大值</label>
-                <input
-                  v-model.number="field.validators.max"
-                  type="number"
-                  class="form-input"
-                  placeholder="最大值"
-                />
-              </div>
-              <div v-if="['string', 'textarea', 'array<string>'].includes(field.type)" class="form-group">
-                <label class="form-label">最小长度</label>
-                <input
-                  v-model.number="field.validators.minLength"
-                  type="number"
-                  min="0"
-                  class="form-input"
-                  placeholder="最小长度（不能为负数）"
-                  @input="ensureNonNegative(field.validators, 'minLength')"
-                />
-              </div>
-              <div v-if="['string', 'textarea', 'array<string>'].includes(field.type)" class="form-group">
-                <label class="form-label">最大长度</label>
-                <input
-                  v-model.number="field.validators.maxLength"
-                  type="number"
-                  min="0"
-                  class="form-input"
-                  placeholder="最大长度（不能为负数）"
-                  @input="ensureNonNegative(field.validators, 'maxLength')"
-                />
-              </div>
+            <div v-if="!field.validators" class="validators-toggle">
+              <button type="button" class="btn btn-default btn-sm" @click="ensureValidators(field)">
+                添加验证规则
+              </button>
             </div>
+            <template v-else>
+              <h4>验证规则</h4>
+              <div class="form-row">
+                <div v-if="field.type === 'number'" class="form-group">
+                  <label class="form-label">最小值</label>
+                  <input
+                    v-model.number="field.validators.min"
+                    type="number"
+                    class="form-input"
+                    placeholder="最小值"
+                  />
+                </div>
+                <div v-if="field.type === 'number'" class="form-group">
+                  <label class="form-label">最大值</label>
+                  <input
+                    v-model.number="field.validators.max"
+                    type="number"
+                    class="form-input"
+                    placeholder="最大值"
+                  />
+                </div>
+                <div v-if="['string', 'textarea', 'array<string>'].includes(field.type)" class="form-group">
+                  <label class="form-label">最小长度</label>
+                  <input
+                    v-model.number="field.validators.minLength"
+                    type="number"
+                    min="0"
+                    class="form-input"
+                    placeholder="最小长度（不能为负数）"
+                    @input="ensureNonNegative(field.validators, 'minLength')"
+                  />
+                </div>
+                <div v-if="['string', 'textarea', 'array<string>'].includes(field.type)" class="form-group">
+                  <label class="form-label">最大长度</label>
+                  <input
+                    v-model.number="field.validators.maxLength"
+                    type="number"
+                    min="0"
+                    class="form-input"
+                    placeholder="最大长度（不能为负数）"
+                    @input="ensureNonNegative(field.validators, 'maxLength')"
+                  />
+                </div>
+              </div>
+            </template>
           </div>
         </div>
       </div>
@@ -188,16 +195,18 @@ const needsValidation = (type: FieldType): boolean => {
   return [FieldType.STRING, FieldType.NUMBER, FieldType.TEXTAREA, FieldType.ARRAY_STRING].includes(type)
 }
 
+const ensureValidators = (field: SchemaField) => {
+  if (!field.validators) {
+    field.validators = {}
+  }
+}
+
 const addField = () => {
   schema.fields.push({
     key: '',
     label: '',
     type: FieldType.STRING,
     required: false,
-    placeholder: '',
-    validators: {},
-    options: [],
-    optionsText: '',
   })
 }
 
@@ -286,6 +295,10 @@ const ensureNonNegative = (validators: any, key: 'minLength' | 'maxLength') => {
   margin-top: 16px;
   padding-top: 16px;
   border-top: 1px dashed #e8e8e8;
+}
+
+.validators-toggle {
+  text-align: center;
 }
 
 .validators-section h4 {

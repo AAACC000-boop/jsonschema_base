@@ -182,6 +182,14 @@ export class SchemaValidationService {
       return { valid: false, errors };
     }
 
+    const schemaFieldKeys = new Set(schema.fields.map((f) => f.key));
+
+    Object.keys(data).forEach((key) => {
+      if (!schemaFieldKeys.has(key)) {
+        errors.push({ field: key, message: `字段"${key}"不在Schema定义中` });
+      }
+    });
+
     schema.fields.forEach((field) => {
       const value = data[field.key];
       const fieldErrors = this.validateFieldValue(value, field);
