@@ -116,11 +116,12 @@ export class FormRecordService {
    * 获取表单记录详情
    * @description 根据ID获取表单记录详情
    * @param id - 记录ID
+   * @param userId - 用户ID
    * @returns Promise<FormRecordDetailDto> - 记录详情
    */
-  async findOne(id: string): Promise<FormRecordDetailDto> {
+  async findOne(id: string, userId: string): Promise<FormRecordDetailDto> {
     const record = await this.recordRepository.findOne({
-      where: { id },
+      where: { id, userId },
       relations: ['template'],
     });
 

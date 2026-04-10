@@ -182,6 +182,17 @@ export class FormTemplateDto {
 }
 
 /**
+ * Schema兼容性检查请求DTO
+ * @description 定义Schema兼容性检查请求参数
+ */
+export class CheckCompatibilityDto {
+  @IsNotEmpty({ message: 'Schema不能为空' })
+  @ValidateNested()
+  @Type(() => FormSchemaDto)
+  schema: FormSchemaDto;
+}
+
+/**
  * Schema兼容性检查结果DTO
  * @description 定义Schema兼容性检查结果
  */
